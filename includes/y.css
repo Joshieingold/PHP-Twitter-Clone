@@ -41,16 +41,38 @@ header {
     top: 0;
 }
 
-.sidebar nav a {
-    display: block;
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
     color: #e7e9ea;
     text-decoration: none;
     padding: 0.75rem 0;
     font-size: 1.1rem;
-}
-
-.sidebar nav a:hover {
-    color: #1d9bf0;
+    a {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        text-decoration: none;
+    }
+    .btn {
+        justify-content: center;
+    }
+    svg {
+        color: #e7e9ea;
+        width: 28px;
+        height: 28px;
+    }
+    p {
+        color: #e7e9ea;
+    }
+    a:hover {
+        svg {
+            color: #1d9bf0;
+        }
+        p {
+            color: #1d9bf0;
+        }
+    }
 }
 
 /* Right sidebar styles */
