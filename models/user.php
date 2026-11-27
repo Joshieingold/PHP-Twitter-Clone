@@ -32,6 +32,10 @@ class User
     }
     public function setProfilePic(string $value): void
     {
+        if ($value == "" || $value == null)  {
+            $this->profilePic = "ElonSilouette.jpg";
+            return;
+        }
         $this->profilePic = $value;
     }
 

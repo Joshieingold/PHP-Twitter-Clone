@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . "/utils/Y_Service.php";
 
 if (!isset($_SESSION["SESS_MEMBER_ID"])) {
     header("Location: login.php");
@@ -7,6 +8,19 @@ if (!isset($_SESSION["SESS_MEMBER_ID"])) {
 }
 $firstName = $_SESSION["SESS_FIRST_NAME"]  ?? "";
 $lastName = $_SESSION["SESS_LAST_NAME"]  ?? "";
+$suggestedUsers = GetThreeRandomUsers();
+
+function GetThreeRandomUsers(): array
+{
+    $service = new Y_Service();
+    $userList = (array) $service->GetUsers();
+    shuffle( $userList );
+    $rList = [];
+    for ($i = 0; $i < 3; $i++) {
+        $rList[] = $userList[$i];
+    }
+    return $rList;
+}
 
 ?>
 <!DOCTYPE html>
@@ -103,9 +117,9 @@ $lastName = $_SESSION["SESS_LAST_NAME"]  ?? "";
             <input type="text" class="form-control mb-3" placeholder="Search Y">
             <h5>Who to Troll</h5>
             <ul>
-                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=1">Elon Musk</a></li>
-                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=2">Will Smith</a></li>
-                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=3">Chris Hadfield</a></li>
+                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=<?= $suggestedUsers[0]->getId() ?>"><?= $suggestedUsers[0]->getFirstName() ?> <?= $suggestedUsers[0]->getLastName() ?></a></li>
+                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=<?= $suggestedUsers[1]->getId() ?>"><?= $suggestedUsers[1]->getFirstName() ?> <?= $suggestedUsers[1]->getLastName() ?></a></li>
+                <li><img src="img/profilepics/ElonSilouette.jpg" class="profilepic">&nbsp;<a href="proc/follow_proc.php?user_id=<?= $suggestedUsers[2]->getId() ?>"><?= $suggestedUsers[2]->getFirstName() ?> <?= $suggestedUsers[2]->getLastName() ?></a></li>
             </ul>
         </aside>
     </div>

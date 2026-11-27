@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
+require_once __DIR__ . "/../models/user.php"; // It wont work unless I do this..
 class Y_Service
 {
     public function GetUsers(): array
@@ -26,6 +27,9 @@ class Y_Service
                 $province = $row['province'];
                 $postalCode = $row['postal_code'];
                 $contactNumber = $row['contact_number'];
+                if ($contactNumber == null) {
+                    $contactNumber = "555-555-1525";
+                }
                 $email = $row['email'];
                 $url = $row['url'];
                 $desc = $row['description'];
@@ -33,6 +37,7 @@ class Y_Service
                 $dateCreatedString = $row['date_created'];
                 $profilePic = $row['profile_pic'];
 
+                /* ADD THE ONES I LEFT OUT WHEN THEY BECOME REQUIRED */
                 $user->setId($id);
                 $user->setFirstName($firstName);
                 $user->setLastName($lastName);
@@ -40,13 +45,13 @@ class Y_Service
                 $user->setAddress($address);
                 $user->setProvince($province);
                 $user->setPostalCode($postalCode);
-                $user->setPhone($contactNumber);
-                $user->setEmail($email);
+                /* $user->setPhone($contactNumber); */
+                /* $user->setEmail($email); */
                 $user->setUrl($url);
                 $user->setDescription($desc);
-                $user->setLocation($location);
+                /* $user->setLocation($location); */
                 $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
-                $user->setProfilePic($profilePic);
+                /* $user->setProfilePic($profilePic); */
                 $userArray[] = $user;
             }
             $stmt->close();
@@ -55,6 +60,7 @@ class Y_Service
             $stmt->close();
             //TODO: fix me someday plz
             echo "THERE WAS A HUGE ERROR";
+            echo $th;
             return [];
         }
     }
