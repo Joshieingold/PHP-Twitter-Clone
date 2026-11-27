@@ -1,4 +1,5 @@
 <?php
+
 class User
 {
     private string $firstName;
@@ -12,6 +13,10 @@ class User
     private string $location;
     private string $phone;
     private string $email;
+    private string $url;
+    private string $description;
+    private DateTimeImmutable $dateCreated;
+    private string $profilePic;
     private int $id;
 
     // empty constructor with meaning :^)
@@ -20,6 +25,42 @@ class User
     /////////////////////////
     // Getters and Setters //
     /////////////////////////
+    
+    final public function getProfilePic(): string
+    {
+        return $this->profilePic;
+    }
+    public function setProfilePic(string $value): void
+    {
+        $this->profilePic = $value;
+    }
+
+    final public function getDateCreated(): DateTimeImmutable 
+    {
+        return $this->dateCreated;
+    }
+    public function setDateCreated(DateTimeImmutable $value): void
+    {
+        $this->dateCreated = $value;
+    }
+    
+    final public function getDescription(): string
+    {
+        return $this->description;
+    }
+    public function setDescription(string $value): void
+    {
+        $this->description = $value;
+    }
+
+    final public function getUrl(): string
+    {
+        return $this->url;
+    }
+    public function setUrl(string $value): void
+    {
+        $this->url = $value;
+    }
 
     final public function getId(): string
     {

@@ -1,0 +1,119 @@
+<?php
+require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
+class Y_Service
+{
+    public function GetUsers(): array
+    {
+        global $con;
+        $query = "SELECT * FROM users";
+        $stmt = $con->prepare($query);
+        try {
+            $userArray = [];
+            if (!$stmt->execute()) {
+                $stmt->close();
+                //TODO: fix me someday plz
+                echo "THERE WAS A MINOR ERROR";
+                return $userArray;
+            }
+            $results = $stmt->get_result();
+            while ($row = $results->fetch_assoc()) {
+                $user = new User();
+                $firstName = $row['first_name'];
+                $lastName = $row['last_name'];
+                $id = $row['user_id'];
+                $screenName = $row['screen_name'];
+                $address = $row['address'];
+                $province = $row['province'];
+                $postalCode = $row['postal_code'];
+                $contactNumber = $row['contact_number'];
+                $email = $row['email'];
+                $url = $row['url'];
+                $desc = $row['description'];
+                $location = $row['location'];
+                $dateCreatedString = $row['date_created'];
+                $profilePic = $row['profile_pic'];
+
+                $user->setId($id);
+                $user->setFirstName($firstName);
+                $user->setLastName($lastName);
+                $user->setScreenName($screenName);
+                $user->setAddress($address);
+                $user->setProvince($province);
+                $user->setPostalCode($postalCode);
+                $user->setPhone($contactNumber);
+                $user->setEmail($email);
+                $user->setUrl($url);
+                $user->setDescription($desc);
+                $user->setLocation($location);
+                $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
+                $user->setProfilePic($profilePic);
+                $userArray[] = $user;
+            }
+            $stmt->close();
+            return $userArray;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            //TODO: fix me someday plz
+            echo "THERE WAS A HUGE ERROR";
+            return [];
+        }
+    }
+    public function GetUserById(int $id): User
+    { {
+            global $con;
+            $query = "SELECT * FROM users WHERE user_id = ?;";
+            $stmt = $con->prepare($query);
+            $stmt->bind_param("i", $id);
+            try {
+                if (!$stmt->execute()) {
+                    $stmt->close();
+                    //TODO: fix me someday plz
+                    echo "THERE WAS A MINOR ERROR";
+                    return new User();
+                }
+                $result = $stmt->get_result();
+                if ($row = $result->fetch_assoc()) {
+                    $user = new User();
+                    $firstName = $row['first_name'];
+                    $lastName = $row['last_name'];
+                    $id = $row['user_id'];
+                    $screenName = $row['screen_name'];
+                    $address = $row['address'];
+                    $province = $row['province'];
+                    $postalCode = $row['postal_code'];
+                    $contactNumber = $row['contact_number'];
+                    $email = $row['email'];
+                    $url = $row['url'];
+                    $desc = $row['description'];
+                    $location = $row['location'];
+                    $dateCreatedString = $row['date_created'];
+                    $profilePic = $row['profile_pic'];
+
+                    $user->setId($id);
+                    $user->setFirstName($firstName);
+                    $user->setLastName($lastName);
+                    $user->setScreenName($screenName);
+                    $user->setAddress($address);
+                    $user->setProvince($province);
+                    $user->setPostalCode($postalCode);
+                    $user->setPhone($contactNumber);
+                    $user->setEmail($email);
+                    $user->setUrl($url);
+                    $user->setDescription($desc);
+                    $user->setLocation($location);
+                    $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
+                    $user->setProfilePic($profilePic);
+                    $stmt->close();
+                    return $user;
+                }
+                $stmt->close();
+                return new User();
+            } catch (\Throwable $th) {
+                $stmt->close();
+                //TODO: fix me someday plz
+                echo "THERE WAS A HUGE ERROR";
+                return new User();
+            }
+        }
+    }
+}

@@ -7,6 +7,7 @@ if (!isset($_SESSION["SESS_MEMBER_ID"])) {
 }
 $firstName = $_SESSION["SESS_FIRST_NAME"]  ?? "";
 $lastName = $_SESSION["SESS_LAST_NAME"]  ?? "";
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
