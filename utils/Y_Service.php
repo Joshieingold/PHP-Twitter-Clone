@@ -122,4 +122,66 @@ class Y_Service
             }
         }
     }
+    public function GetAllUsersNotFollowed(int $requesterId): array
+    {
+        global $con;
+        $query = "SELECT users.* FROM users LEFT JOIN follows ON users.user_id = follows.to_id AND follows.from_id = ? WHERE users.user_id != ? AND follows.to_id IS NULL;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("ii", $requesterId, $requesterId);
+        try {
+            $userArray = [];
+            if (!$stmt->execute()) {
+                $stmt->close();
+                //TODO: fix me someday plz
+                echo "THERE WAS A MINOR ERROR";
+                return $userArray;
+            }
+            $results = $stmt->get_result();
+            while ($row = $results->fetch_assoc()) {
+                $user = new User();
+                $firstName = $row['first_name'];
+                $lastName = $row['last_name'];
+                $id = $row['user_id'];
+                $screenName = $row['screen_name'];
+                $address = $row['address'];
+                $province = $row['province'];
+                $postalCode = $row['postal_code'];
+                $contactNumber = $row['contact_number'];
+                if ($contactNumber == null) {
+                    $contactNumber = "555-555-1525";
+                }
+                $email = $row['email'];
+                $url = $row['url'];
+                $desc = $row['description'];
+                $location = $row['location'];
+                $dateCreatedString = $row['date_created'];
+                $profilePic = $row['profile_pic'];
+
+                /* ADD THE ONES I LEFT OUT WHEN THEY BECOME REQUIRED */
+                $user->setId($id);
+                $user->setFirstName($firstName);
+                $user->setLastName($lastName);
+                $user->setScreenName($screenName);
+                $user->setAddress($address);
+                $user->setProvince($province);
+                $user->setPostalCode($postalCode);
+                /* $user->setPhone($contactNumber); */
+                /* $user->setEmail($email); */
+                $user->setUrl($url);
+                $user->setDescription($desc);
+                /* $user->setLocation($location); */
+                $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
+                /* $user->setProfilePic($profilePic); */
+                $userArray[] = $user;
+            }
+            $stmt->close();
+            return $userArray;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            //TODO: fix me someday plz
+            echo "THERE WAS A HUGE ERROR";
+            echo $th;
+            return [];
+        }
+    }
 }

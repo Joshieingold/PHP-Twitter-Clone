@@ -30,9 +30,16 @@ class User
     {
         return $this->profilePic;
     }
-    public function setProfilePic(string $value): void
+    public function setProfilePic(mixed $value): void // interesting php
     {
-        if ($value == "" || $value == null)  {
+        // Make it so wrong values get defaulted
+        if (!is_string($value)) {
+            $this->profilePic = "ElonSilouette.jpg";
+            return;
+        }
+        // Make it so empty values get defaulted
+        $value = trim($value);
+        if ($value == "") {
             $this->profilePic = "ElonSilouette.jpg";
             return;
         }
