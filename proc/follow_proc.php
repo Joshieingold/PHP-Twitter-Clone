@@ -23,6 +23,7 @@ function main(): void
     }
     // It went through :)
     $_SESSION["SUCCESS"] = true;
+    $_SESSION["FOLLOW_SUCCESS"] = true;
     ActionUtils::redirectAndClose("index.php");
 }
 

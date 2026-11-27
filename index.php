@@ -8,6 +8,17 @@ if (!isset($_SESSION["SESS_MEMBER_ID"])) {
 }
 $firstName = $_SESSION["SESS_FIRST_NAME"]  ?? "";
 $lastName = $_SESSION["SESS_LAST_NAME"]  ?? "";
+
+$follow_msg = "";
+//NOTE: I hate myself for this and will fix it one day
+if (isset($_SESSION["SUCCESS"]) && $_SESSION["SUCCESS"] == true) {
+    if (isset($_SESSION["FOLLOW_SUCCESS"])) {
+
+        $follow_msg = "You have followed Another Y'onian!";
+    }
+    unset($_SESSION["SUCCESS"]);
+    unset($_SESSION["FOLLOW_SUCCESS"]);
+}
 $suggestedUsers = GetThreeUnfollowedUsers();
 
 function GetThreeUnfollowedUsers(): array
@@ -40,7 +51,6 @@ function GetThreeUnfollowedUsers(): array
     <!-- Bootstrap core CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="icon" href="favicon.ico">
-
 </head>
 
 <body>
@@ -102,6 +112,7 @@ function GetThreeUnfollowedUsers(): array
         </aside>
 
         <main>
+            <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($follow_msg); ?></div>
             <!--hardcoded placeholders for now -->
             <div class="post">
                 <span>@parodyfan</span><br>
