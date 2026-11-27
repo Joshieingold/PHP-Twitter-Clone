@@ -7,6 +7,7 @@ if (!isset($_SESSION["SESS_USER"])) {
     header("Location: login.php");
     exit;
 }
+$user = $_SESSION["SESS_USER"];
 $firstName = $_SESSION["SESS_USER"]->getFirstName()  ?? "";
 $lastName = $_SESSION["SESS_USER"]->getLastName()  ?? "";
 
@@ -62,7 +63,7 @@ function GetThreeUnfollowedUsers(): array
         <div class="profile-container ms-auto">
             <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <div class="d-flex justify-content-center gap-3 align-items-center">
-                    <img alt="Elon Musk Silhouette" src="img/profilepics/ElonSilouette.jpg" class="profilepic">
+                <img alt="Elon Musk Silhouette" src="img/profilepics/<?= htmlspecialchars($user->getProfilePic()) ?>" class="profilepic">
                     <?php if ($firstName !== "" && $lastName !== ""): ?>
                         <p class="text-center text-white"><?= htmlspecialchars($firstName . " " . $lastName) ?></p>
                     <?php endif; ?>

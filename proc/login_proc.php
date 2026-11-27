@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../includes/user.php"; // It wont work unless I do this..
 require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
 require_once __DIR__ . "/../utils/ActionUtils.php";
+require_once __DIR__ . "/../utils/Y_Service.php";
 session_start();
 
 main();
@@ -98,7 +99,9 @@ function getUserFromUsername(mysqli $dbRef, string $screenName): User {
         $user->setFirstName($firstName);
         $user->setLastName($lastName);
         $stmt->close();
-        return $user;
+        // Get the real user
+        $serv = new Y_Service();
+        return $serv->GetUserById($user->getId());
     }
     $stmt->close();
     return new User();

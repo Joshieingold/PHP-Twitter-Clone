@@ -3,7 +3,27 @@ require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work f
 require_once __DIR__ . "/../includes/user.php"; // It wont work unless I do this..
 class Y_Service
 {
-    public function Follow(int $from, int $to):bool 
+    public function UploadPhoto(int $userId, string $photoName): bool
+    {
+
+        global $con;
+        $query = "UPDATE users SET profile_pic = ? WHERE user_id = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("si", $photoName, $userId);
+        try {
+            if (!$stmt->execute()) {
+                $stmt->close();
+                return false;
+            }
+            $stmt->close();
+            return true;
+        } catch (mysqli_sql_exception $sqlE) {
+            $stmt->close();
+            echo $sqlE;
+            return false;
+        }
+    }
+    public function Follow(int $from, int $to): bool
     {
         global $con;
         // Cant follow them twice.
@@ -16,7 +36,6 @@ class Y_Service
         try {
             if (!$stmt->execute()) {
                 $stmt->close();
-                echo "Failed to follow";
                 return false;
             }
             $stmt->close();
@@ -28,6 +47,7 @@ class Y_Service
         }
     }
     // HELPERS //
+    // TODO:
     private function IsUserFollowing(int $from, int $to): bool
     {
         return false;
