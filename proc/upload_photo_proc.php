@@ -13,7 +13,7 @@ function main(): void
     // Get data
     $currentUserId = (int)$_SESSION["SESS_USER"]->getId();
     // Make sure the folder exists
-    $path = __DIR__ . "/img/profilepics/";
+    $path = __DIR__ . "/../img/profilepics/";
     if (!is_dir($path)) {
         mkdir($path, 0755, true);
     }
