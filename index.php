@@ -136,7 +136,7 @@ function GetThreeUnfollowedUsers(): array
                 <!-- SHOULDNT BREAK EVEN IF THERE ARENT THREE OF THEM. EVEN IF THERES NONE! :^) -->
                 <?php foreach ($suggestedUsers as $suggestedUser): ?>
                     <li class="d-flex gap-4 text-center align-items-center">
-                        <img src="img/profilepics/ElonSilouette.jpg" class="profilepic">
+                    <img src="img/profilepics/<?=htmlspecialchars($suggestedUser->getProfilePic())?>" class="profilepic">
                         <a href="proc/follow_proc.php?user_id=<?= htmlspecialchars($suggestedUser->getId()) ?>">
                             <p><?= htmlspecialchars($suggestedUser->getFirstName()) ?> <?= htmlspecialchars($suggestedUser->getLastName()) ?></p>
                         </a>

@@ -171,7 +171,7 @@ class Y_Service
                 $user->setDescription($desc);
                 /* $user->setLocation($location); */
                 $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
-                /* $user->setProfilePic($profilePic); */
+                $user->setProfilePic($profilePic);
                 $userArray[] = $user;
             }
             $stmt->close();
