@@ -73,7 +73,7 @@ class User
         $this->url = $value;
     }
 
-    final public function getId(): string
+    final public function getId():int 
     {
         return $this->id;
     }

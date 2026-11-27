@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
-require_once __DIR__ . "/../models/user.php"; // It wont work unless I do this..
+require_once __DIR__ . "/../includes/user.php"; // It wont work unless I do this..
 class Y_Service
 {
     public function Follow(int $from, int $to):bool 

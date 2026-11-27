@@ -1,7 +1,7 @@
 <?php
-session_start();
 require_once __DIR__ . "/../utils/ActionUtils.php";
 require_once __DIR__ . "/../utils/Y_Service.php";
+session_start();
 
 main();
 
@@ -12,7 +12,7 @@ function main(): void
     initializePage();
 
     // Get data
-    $currentUser = (int)$_SESSION["SESS_MEMBER_ID"];
+    $currentUser = (int)$_SESSION["SESS_USER"]->getId();
     $userToFollow = (int) $_GET["user_id"];
 
     // Add the user to the table
@@ -30,7 +30,7 @@ function main(): void
 // Make sure we arrived here via post.
 function initializePage(): void
 {
-    if (!isset($_SESSION["SESS_MEMBER_ID"])) {
+    if (!isset($_SESSION["SESS_USER"])) {
         ActionUtils::redirectAndClose("login.php", "How did you get there?");
     }
     if (!TryGetUserToFollowFromGet()) {

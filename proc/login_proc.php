@@ -1,8 +1,8 @@
 <?php
-session_start();
-require_once __DIR__ . "/../models/user.php"; // It wont work unless I do this..
+require_once __DIR__ . "/../includes/user.php"; // It wont work unless I do this..
 require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
 require_once __DIR__ . "/../utils/ActionUtils.php";
+session_start();
 
 main();
 
@@ -49,9 +49,7 @@ function PassUserToSession(mysqli $dbRef, User $goodUser): void {
         return;
     }
     $fullUser = getUserFromUsername($dbRef, $goodUser->getScreenName());
-    $_SESSION["SESS_FIRST_NAME"] = $fullUser->getFirstName();
-    $_SESSION["SESS_LAST_NAME"] = $fullUser->getLastName();
-    $_SESSION["SESS_MEMBER_ID"] = $fullUser->getId();
+    $_SESSION["SESS_USER"] = $fullUser;
 }
 
 ////////////////

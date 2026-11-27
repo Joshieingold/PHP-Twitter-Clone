@@ -1,13 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . "/includes/user.php";
 require_once __DIR__ . "/utils/Y_Service.php";
+session_start();
 
-if (!isset($_SESSION["SESS_MEMBER_ID"])) {
+if (!isset($_SESSION["SESS_USER"])) {
     header("Location: login.php");
     exit;
 }
-$firstName = $_SESSION["SESS_FIRST_NAME"]  ?? "";
-$lastName = $_SESSION["SESS_LAST_NAME"]  ?? "";
+$firstName = $_SESSION["SESS_USER"]->getFirstName()  ?? "";
+$lastName = $_SESSION["SESS_USER"]->getLastName()  ?? "";
 
 $follow_msg = "";
 //NOTE: I hate myself for this and will fix it one day
@@ -24,7 +25,7 @@ $suggestedUsers = GetThreeUnfollowedUsers();
 function GetThreeUnfollowedUsers(): array
 {
     $service = new Y_Service();
-    $userList = (array) $service->GetAllUsersNotFollowed($_SESSION["SESS_MEMBER_ID"]);
+    $userList = (array) $service->GetAllUsersNotFollowed($_SESSION["SESS_USER"]->getId());
     shuffle($userList);
     $rList = [];
     // Even if they follow everyone this should still work.
@@ -59,8 +60,13 @@ function GetThreeUnfollowedUsers(): array
             <img alt="Y Logo" src="img/y_logo.png" class="logo">
         </div>
         <div class="profile-container ms-auto">
-            <a href="#" class="nav-link dropdown-toggle" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <img alt="Elon Musk Silhouette" src="img/profilepics/ElonSilouette.jpg" class="profilepic">
+            <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <div class="d-flex justify-content-center gap-3 align-items-center">
+                    <img alt="Elon Musk Silhouette" src="img/profilepics/ElonSilouette.jpg" class="profilepic">
+                    <?php if ($firstName !== "" && $lastName !== ""): ?>
+                        <p class="text-center text-white"><?= htmlspecialchars($firstName . " " . $lastName) ?></p>
+                    <?php endif; ?>
+                </div>
             </a>
             <div class="dropdown-menu" aria-labelledby="dropdown01">
                 <a class="dropdown-item" href="logout.php">Logout</a>
@@ -106,9 +112,6 @@ function GetThreeUnfollowedUsers(): array
                     New Post
                 </a>
             </nav>
-            <?php if ($firstName !== "" && $lastName !== ""): ?>
-                <span class="card mt-4 text-center"><?= htmlspecialchars($firstName . " " . $lastName) ?></span>
-            <?php endif; ?>
         </aside>
 
         <main>

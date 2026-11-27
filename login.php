@@ -9,7 +9,7 @@ $created_msg = $_SESSION["flash_success"] ?? "";
 unset($_SESSION["flash_success"]);
 
 // Handle redirects
-if (isset($_SESSION["SESS_MEMBER_ID"])) {
+if (isset($_SESSION["SESS_USER"])) {
     header("Location: index.php");
     exit;
 }
