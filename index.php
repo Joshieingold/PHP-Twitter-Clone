@@ -103,7 +103,6 @@ function GetThreeUnfollowedUsers(): array
 
         <main>
             <!--hardcoded placeholders for now -->
-
             <div class="post">
                 <span>@parodyfan</span><br>
                 Just joined Y! Where no one reads past the headline. #Yzone

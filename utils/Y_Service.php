@@ -3,6 +3,35 @@ require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work f
 require_once __DIR__ . "/../models/user.php"; // It wont work unless I do this..
 class Y_Service
 {
+    public function Follow(int $from, int $to):bool 
+    {
+        global $con;
+        // Cant follow them twice.
+        if ($this->IsUserFollowing($from, $to)) {
+            return false;
+        }
+        $query =  "INSERT INTO follows(from_id, to_id) VALUES (?, ?)";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("ii", $from, $to);
+        try {
+            if (!$stmt->execute()) {
+                $stmt->close();
+                echo "Failed to follow";
+                return false;
+            }
+            $stmt->close();
+            return true;
+        } catch (mysqli_sql_exception $sqlE) {
+            $stmt->close();
+            echo $sqlE;
+            return false;
+        }
+    }
+    // HELPERS //
+    private function IsUserFollowing(int $from, int $to): bool
+    {
+        return false;
+    }
     public function GetUsers(): array
     {
         global $con;
