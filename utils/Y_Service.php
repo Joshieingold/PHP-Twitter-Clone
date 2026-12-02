@@ -47,9 +47,16 @@ class Y_Service
         }
     }
     // HELPERS //
-    // TODO:
     private function IsUserFollowing(int $from, int $to): bool
     {
+        global $con;
+        $query = "SELECT * FROM `follows` WHERE follow_id = ? AND from_id = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("ii", $from, $to);
+        $stmt->execute();
+        if ($stmt->num_rows() > 0) {
+            return true;
+        }
         return false;
     }
     public function GetUsers(): array
@@ -61,8 +68,6 @@ class Y_Service
             $userArray = [];
             if (!$stmt->execute()) {
                 $stmt->close();
-                //TODO: fix me someday plz
-                echo "THERE WAS A MINOR ERROR";
                 return $userArray;
             }
             $results = $stmt->get_result();
