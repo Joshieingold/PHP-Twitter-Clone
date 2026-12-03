@@ -1,12 +1,23 @@
 <?php
-require_once __DIR__ . "/../connect.php"; // Hope this doesnt make it not work for you......
-require_once __DIR__ . "/../includes/user.php"; // It wont work unless I do this..
+require_once __DIR__ . "/../connect.php";
+require_once __DIR__ . "/../includes/user.php";
 class Y_Service
 {
-    public function UploadPhoto(int $userId, string $photoName): bool
+    // Updates a User in the DBs Profile picture
+    public function UpdateUser_ProfilePicture(User $user, string $photoName): bool
     {
-
         global $con;
+        $userId = $user->getId();
+
+        // Null user cannot be used.
+        if ($userId == null) {
+            return false;
+        }
+        // Null photo name cannot be used
+        if ($photoName == null) {
+            return false;
+        }
+
         $query = "UPDATE users SET profile_pic = ? WHERE user_id = ?;";
         $stmt = $con->prepare($query);
         $stmt->bind_param("si", $photoName, $userId);
@@ -23,109 +34,57 @@ class Y_Service
             return false;
         }
     }
-    public function SignUp(User $u) {
-        if (!$this->sendUserToDb($u)) {
-            return false;
-        }
-        return true;
-    }
 
-    function sendUserToDb(User $userToAdd): bool 
+    public function CreateUser(User $userToAdd): bool
     {
         global $con;
+
         // Verify they do not exist in the DB already.
-        // Could also do this for email...
-        if (IsScreenNameTaken($con, $userToAdd->getScreenName())) {
+        if ($this->IsScreenNameTaken($con, $userToAdd->getScreenName())) {
             return false;
         }
-        if (!PasswordsAreSame($userToAdd)) {
+        // Verify they were passed with both passwords as the same
+        if (!$this->PasswordsAreSame($userToAdd)) {
             return false;
         }
 
-        // It makes me sad that url and description dont have defaults..
         $query = "INSERT INTO `users`(
         `first_name`, `last_name`, `screen_name`, `password`, `address`,
         `province`, `postal_code`, `contact_number`, `email`, `location`, `url`, `description`)
-    VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '')";
+        VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '')";
+
         $stmt = $con->prepare($query);
-        // Cursed that I am not allowed to use the Getters for this.
-        $firstName   = $userToAdd->getFirstName();
-        $lastName    = $userToAdd->getLastName();
-        $screenName  = $userToAdd->getScreenName();
-        $passHash = password_hash($userToAdd->getPassword(), PASSWORD_DEFAULT);
-        $address     = $userToAdd->getAddress();
-        $province    = $userToAdd->getProvince();
-        $postalCode  = $userToAdd->getPostalCode();
-        $phone       = $userToAdd->getPhone();
-        $email       = $userToAdd->getEmail();
-        $location    = $userToAdd->getLocation();
-        $stmt->bind_param(
-            "ssssssssss",
-            $firstName,
-            $lastName,
-            $screenName,
-            $passHash,
-            $address,
-            $province,
-            $postalCode,
-            $phone,
-            $email,
-            $location
-        );
-        try {
-            if (!$stmt->execute()) {
-                $stmt->close();
-                return false;
-            }
-            $stmt->close();
-            return true;
-        } catch (mysqli_sql_exception $sqlE) {
-            $stmt->close();
-            return false;
-        }
+        return $stmt->execute([
+            $userToAdd->getFirstName(),
+            $userToAdd->getLastName(),
+            $userToAdd->getScreenName(),
+            password_hash($userToAdd->getPassword(), PASSWORD_DEFAULT),
+            $userToAdd->getAddress(),
+            $userToAdd->getProvince(),
+            $userToAdd->getPostalCode(),
+            $userToAdd->getPhone(),
+            $userToAdd->getEmail(),
+            $userToAdd->getLocation(),
+        ]);
     }
-
-    ////////////////
-    // Validation //
-    ////////////////
-
-    // Function returns a boolean of if a screen name is taken or not.
-    function IsScreenNameTaken(mysqli $mysqli, string $name): bool
-    {
-        $query = "SELECT * FROM users WHERE screen_name = ?";
-        $stmt = $mysqli->prepare($query);
-        $stmt->bind_param("s", $name);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $does_exist = $result->num_rows > 0;
-        $stmt->close();
-        return $does_exist;
-    }
-
-    // Returns boolean for both passwords of a user being the same
-    function PasswordsAreSame(User $user): bool
-    {
-        return $user->getPassword() === $user->getConfirmPassword();
-    }
-    public function Login(User $u)
+    public function ValidateUser(User $u)
     {
         unset($_SESSION["SESS_USER"]);
         if (!$this->ValidateAccount($u->getScreenName(), $u->getPassword())) {
             return false;
         }
-        $this->PassUserToSession($u);
         return true;
     }
-    public function Follow(int $from, int $to): bool
+    public function CreateFollow(int $fromId, int $toId): bool
     {
         global $con;
         // Cant follow them twice.
-        if ($this->IsUserFollowing($from, $to)) {
+        if ($this->IsUserFollowing($fromId, $toId)) {
             return false;
         }
         $query =  "INSERT INTO follows(from_id, to_id) VALUES (?, ?)";
         $stmt = $con->prepare($query);
-        $stmt->bind_param("ii", $from, $to);
+        $stmt->bind_param("ii", $fromId, $toId);
         try {
             if (!$stmt->execute()) {
                 $stmt->close();
@@ -166,172 +125,110 @@ class Y_Service
             $results = $stmt->get_result();
             while ($row = $results->fetch_assoc()) {
                 $user = new User();
-                $firstName = $row['first_name'];
-                $lastName = $row['last_name'];
-                $id = $row['user_id'];
-                $screenName = $row['screen_name'];
-                $address = $row['address'];
-                $province = $row['province'];
-                $postalCode = $row['postal_code'];
-                $contactNumber = $row['contact_number'];
-                if ($contactNumber == null) {
-                    $contactNumber = "555-555-1525";
-                }
-                $email = $row['email'];
-                $url = $row['url'];
-                $desc = $row['description'];
-                $location = $row['location'];
-                $dateCreatedString = $row['date_created'];
-                $profilePic = $row['profile_pic'];
-
-                /* ADD THE ONES I LEFT OUT WHEN THEY BECOME REQUIRED */
-                $user->setId($id);
-                $user->setFirstName($firstName);
-                $user->setLastName($lastName);
-                $user->setScreenName($screenName);
-                $user->setAddress($address);
-                $user->setProvince($province);
-                $user->setPostalCode($postalCode);
+                $user->setId($row['user_id']);
+                $user->setFirstName($row['first_name']);
+                $user->setLastName($row['last_name']);
+                $user->setScreenName($row['screen_name']);
+                $user->setAddress($row['address']);
+                $user->setProvince($row['province']);
+                $user->setPostalCode($row['postal_code']);
+                $user->setUrl($row['url']);
+                $user->setDescription($row['description']);
+                $user->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $user->setProfilePic($row['profile_pic']);
                 /* $user->setPhone($contactNumber); */
                 /* $user->setEmail($email); */
-                $user->setUrl($url);
-                $user->setDescription($desc);
                 /* $user->setLocation($location); */
-                $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
-                /* $user->setProfilePic($profilePic); */
                 $userArray[] = $user;
             }
             $stmt->close();
             return $userArray;
         } catch (\Throwable $th) {
             $stmt->close();
-            //TODO: fix me someday plz
-            echo "THERE WAS A HUGE ERROR";
-            echo $th;
+            // None were found :(
             return [];
         }
     }
-    public function GetUserById(int $id): User
-    { {
-            global $con;
-            $query = "SELECT * FROM users WHERE user_id = ?;";
-            $stmt = $con->prepare($query);
-            $stmt->bind_param("i", $id);
-            try {
-                if (!$stmt->execute()) {
-                    $stmt->close();
-                    //TODO: fix me someday plz
-                    echo "THERE WAS A MINOR ERROR";
-                    return new User();
-                }
-                $result = $stmt->get_result();
-                if ($row = $result->fetch_assoc()) {
-                    $user = new User();
-                    $firstName = $row['first_name'];
-                    $lastName = $row['last_name'];
-                    $id = $row['user_id'];
-                    $screenName = $row['screen_name'];
-                    $address = $row['address'];
-                    $province = $row['province'];
-                    $postalCode = $row['postal_code'];
-                    $contactNumber = $row['contact_number'];
-                    $email = $row['email'];
-                    $url = $row['url'];
-                    $desc = $row['description'];
-                    $location = $row['location'];
-                    $dateCreatedString = $row['date_created'];
-                    $profilePic = $row['profile_pic'];
-
-                    $user->setId($id);
-                    $user->setFirstName($firstName);
-                    $user->setLastName($lastName);
-                    $user->setScreenName($screenName);
-                    $user->setAddress($address);
-                    $user->setProvince($province);
-                    $user->setPostalCode($postalCode);
-                    $user->setPhone($contactNumber);
-                    $user->setEmail($email);
-                    $user->setUrl($url);
-                    $user->setDescription($desc);
-                    $user->setLocation($location);
-                    $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
-                    $user->setProfilePic($profilePic);
-                    $stmt->close();
-                    return $user;
-                }
-                $stmt->close();
-                return new User();
-            } catch (\Throwable $th) {
-                $stmt->close();
-                //TODO: fix me someday plz
-                echo "THERE WAS A HUGE ERROR";
-                return new User();
-            }
-        }
-    }
-    public function GetAllUsersNotFollowed(int $requesterId): array
+    public function GetUserById(int $id): Mixed
     {
         global $con;
-        $query = "SELECT users.* FROM users LEFT JOIN follows ON users.user_id = follows.to_id AND follows.from_id = ? WHERE users.user_id != ? AND follows.to_id IS NULL;";
+        $query = "SELECT * FROM users WHERE user_id = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("i", $id);
+        try {
+            if (!$stmt->execute()) {
+                $stmt->close();
+                // didnt find the user :(
+                return null;
+            }
+            $result = $stmt->get_result();
+            if ($row = $result->fetch_assoc()) {
+                $user = new User();
+                $user = new User();
+                $user->setId($row['user_id']);
+                $user->setFirstName($row['first_name']);
+                $user->setLastName($row['last_name']);
+                $user->setScreenName($row['screen_name']);
+                $user->setAddress($row['address']);
+                $user->setProvince($row['province']);
+                $user->setPostalCode($row['postal_code']);
+                $user->setUrl($row['url']);
+                $user->setDescription($row['description']);
+                $user->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $user->setProfilePic($row['profile_pic']);
+                return $user;
+            }
+            $stmt->close();
+            return null;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            return null;
+        }
+    }
+    public function GetAllUsersNotFollowed(User $user): array
+    {
+        global $con;
+        $requesterId = $user->getId();
+        $query = "SELECT users.*
+                 FROM users LEFT JOIN follows ON users.user_id = follows.to_id
+                 AND follows.from_id = ? 
+                 WHERE users.user_id != ? AND follows.to_id IS NULL;";
         $stmt = $con->prepare($query);
         $stmt->bind_param("ii", $requesterId, $requesterId);
         try {
             $userArray = [];
             if (!$stmt->execute()) {
                 $stmt->close();
-                //TODO: fix me someday plz
-                echo "THERE WAS A MINOR ERROR";
                 return $userArray;
             }
             $results = $stmt->get_result();
             while ($row = $results->fetch_assoc()) {
                 $user = new User();
-                $firstName = $row['first_name'];
-                $lastName = $row['last_name'];
-                $id = $row['user_id'];
-                $screenName = $row['screen_name'];
-                $address = $row['address'];
-                $province = $row['province'];
-                $postalCode = $row['postal_code'];
-                $contactNumber = $row['contact_number'];
-                if ($contactNumber == null) {
-                    $contactNumber = "555-555-1525";
-                }
-                $email = $row['email'];
-                $url = $row['url'];
-                $desc = $row['description'];
-                $location = $row['location'];
-                $dateCreatedString = $row['date_created'];
-                $profilePic = $row['profile_pic'];
-
-                /* ADD THE ONES I LEFT OUT WHEN THEY BECOME REQUIRED */
-                $user->setId($id);
-                $user->setFirstName($firstName);
-                $user->setLastName($lastName);
-                $user->setScreenName($screenName);
-                $user->setAddress($address);
-                $user->setProvince($province);
-                $user->setPostalCode($postalCode);
+                $user->setId($row['user_id']);
+                $user->setFirstName($row['first_name']);
+                $user->setLastName($row['last_name']);
+                $user->setScreenName($row['screen_name']);
+                $user->setAddress($row['address']);
+                $user->setProvince($row['province']);
+                $user->setPostalCode($row['postal_code']);
+                $user->setUrl($row['url']);
+                $user->setDescription($row['description']);
+                $user->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $user->setProfilePic($row['profile_pic']);
                 /* $user->setPhone($contactNumber); */
                 /* $user->setEmail($email); */
-                $user->setUrl($url);
-                $user->setDescription($desc);
                 /* $user->setLocation($location); */
-                $user->setDateCreated(new DateTimeImmutable($dateCreatedString));
-                $user->setProfilePic($profilePic);
                 $userArray[] = $user;
             }
             $stmt->close();
             return $userArray;
         } catch (\Throwable $th) {
             $stmt->close();
-            //TODO: fix me someday plz
-            echo "THERE WAS A HUGE ERROR";
-            echo $th;
             return [];
         }
     }
-    function ValidateAccount(string $name, string $unhashedPass): bool
+
+    public function ValidateAccount(string $name, string $unhashedPass): bool
     {
         global $con;
         $query = "SELECT * FROM users WHERE screen_name = ?;";
@@ -353,8 +250,47 @@ class Y_Service
         $stmt->close();
         return false;
     }
-    function PassUserToSession(User $goodUser): void
+    public function getUserFromUsername(string $screenName): User
     {
-        $_SESSION["SESS_USER"] = $goodUser;
+        global $con;
+        $query = "SELECT user_id, first_name, last_name FROM users WHERE screen_name = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("s", $screenName);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($row = $result->fetch_assoc()) {
+            $user = new User();
+            $user->setId($row['user_id']);
+            $user->setFirstName($row['first_name']);
+            $user->setLastName($row['last_name']);
+            $stmt->close();
+            // Get the real user
+            return $this->GetUserById($user->getId());
+        }
+        $stmt->close();
+        return new User();
+    }
+
+    /////////////
+    // Helpers //
+    /////////////
+
+    // Function returns a boolean of if a screen name is taken or not.
+    private function IsScreenNameTaken(mysqli $mysqli, string $name): bool
+    {
+        $query = "SELECT * FROM users WHERE screen_name = ?";
+        $stmt = $mysqli->prepare($query);
+        $stmt->bind_param("s", $name);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $does_exist = $result->num_rows > 0;
+        $stmt->close();
+        return $does_exist;
+    }
+
+    // Returns boolean for both passwords of a user being the same
+    private function PasswordsAreSame(User $user): bool
+    {
+        return $user->getPassword() === $user->getConfirmPassword();
     }
 }

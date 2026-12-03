@@ -30,30 +30,41 @@ class User
 
 
     // Rubric 3:
-    //////////////////////////
-    // CRUD Functionality.. //
-    //////////////////////////
+    ////////////////////////
+    // CRUD Functionality //
+    ////////////////////////
 
-    // I gotta note that I think the user should not be able to do
-    // this stuff and it should be handled with a service class directly
-    // As such they are here for the assignment but
-    // I am not using them..
 
-    public function populateUser(int $userId): void {
+    // Must have an id set to have do this
+    public function populate(): bool {
+        if (!isset($this->screenName)) {
+            return false;
+        }
         $service = new Y_Service();
-        $foundUser = $service->GetUserById($userId);
+        $foundUser = $service->getUserFromUsername($this->getScreenName());
+        if ($foundUser->getId() == null) {
+            return false;
+        }
         $this->setId($foundUser->getId());
         $this->setFirstName($foundUser->getFirstName());
         $this->setLastName($foundUser->getLastName());
         $this->setProfilePic($foundUser->getProfilePic());
+        return true;
     }
-    public function login(): void {
+    public function login(): bool {
         $service = new Y_Service();
-        $service->Login($this);
+        if (! $service->ValidateAccount($this->getScreenName(), $this->getPassword()) ) {
+            return false;
+        }
+        ActionUtils::PassUserToSession($this);
+        return true;
     }
-    public function signUp(): void {
+    public function signUp(): bool {
         $service = new Y_Service();
-        $service->SignUp($this);
+        if (!$service->CreateUser($this)) {
+            return false;
+        }
+        return true;
     }
 
     /////////////////////////

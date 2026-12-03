@@ -27,7 +27,7 @@ $suggestedUsers = GetThreeUnfollowedUsers();
 function GetThreeUnfollowedUsers(): array
 {
     $service = new Y_Service();
-    $userList = (array) $service->GetAllUsersNotFollowed($_SESSION["SESS_USER"]->getId());
+    $userList = (array) $service->GetAllUsersNotFollowed($_SESSION["SESS_USER"]);
     shuffle($userList);
     $rList = [];
     // Even if they follow everyone this should still work.
@@ -138,6 +138,7 @@ function GetThreeUnfollowedUsers(): array
             <h5>Who to Troll</h5>
             <ul>
                 <!-- SHOULDNT BREAK EVEN IF THERE ARENT THREE OF THEM. EVEN IF THERES NONE! :^) -->
+                <!-- RUBRIC 6: The pictures show up as you would expect -->
                 <?php foreach ($suggestedUsers as $suggestedUser): ?>
                     <li class="d-flex gap-4 text-center align-items-center">
                         <img src="img/profilepics/<?= htmlspecialchars($suggestedUser->getProfilePic()) ?>" class="profilepic">

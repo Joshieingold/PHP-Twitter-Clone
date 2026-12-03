@@ -9,5 +9,9 @@ class ActionUtils
         header("Location: ../" . $location);
         exit;
     }
+    public static function PassUserToSession(User $goodUser): void
+    {
+        $_SESSION["SESS_USER"] = $goodUser;
+    }
 }
 ?>
