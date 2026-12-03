@@ -41,11 +41,12 @@ class User
             return false;
         }
         $service = new Y_Service();
-        $foundUser = $service->GetUserById($this->getId());
-        $this->setId($foundUser->getId());
-        $this->setFirstName($foundUser->getFirstName());
-        $this->setLastName($foundUser->getLastName());
-        $this->setProfilePic($foundUser->getProfilePic());
+        $foundUser = $service->getUserFromUsername($this->getScreenName());
+        $fullUser = $service->GetUserById($foundUser->getId());
+        $this->setId($fullUser->getId());
+        $this->setFirstName($fullUser->getFirstName());
+        $this->setLastName($fullUser->getLastName());
+        $this->setProfilePic($fullUser->getProfilePic());
         return true;
     }
     public function login(): bool {
