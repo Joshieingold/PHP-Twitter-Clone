@@ -150,40 +150,39 @@ class Y_Service
         }
     }
     public function GetUserById(int $id): Mixed
-    { {
-            global $con;
-            $query = "SELECT * FROM users WHERE user_id = ?;";
-            $stmt = $con->prepare($query);
-            $stmt->bind_param("i", $id);
-            try {
-                if (!$stmt->execute()) {
-                    $stmt->close();
-                    // didnt find the user :(
-                    return null;
-                }
-                $result = $stmt->get_result();
-                if ($row = $result->fetch_assoc()) {
-                    $user = new User();
-                    $user = new User();
-                    $user->setId($row['user_id']);
-                    $user->setFirstName($row['first_name']);
-                    $user->setLastName($row['last_name']);
-                    $user->setScreenName($row['screen_name']);
-                    $user->setAddress($row['address']);
-                    $user->setProvince($row['province']);
-                    $user->setPostalCode($row['postal_code']);
-                    $user->setUrl($row['url']);
-                    $user->setDescription($row['description']);
-                    $user->setDateCreated(new DateTimeImmutable($row['date_created']));
-                    $user->setProfilePic($row['profile_pic']);
-                    return $user;
-                }
+    {
+        global $con;
+        $query = "SELECT * FROM users WHERE user_id = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("i", $id);
+        try {
+            if (!$stmt->execute()) {
                 $stmt->close();
-                return null;
-            } catch (\Throwable $th) {
-                $stmt->close();
+                // didnt find the user :(
                 return null;
             }
+            $result = $stmt->get_result();
+            if ($row = $result->fetch_assoc()) {
+                $user = new User();
+                $user = new User();
+                $user->setId($row['user_id']);
+                $user->setFirstName($row['first_name']);
+                $user->setLastName($row['last_name']);
+                $user->setScreenName($row['screen_name']);
+                $user->setAddress($row['address']);
+                $user->setProvince($row['province']);
+                $user->setPostalCode($row['postal_code']);
+                $user->setUrl($row['url']);
+                $user->setDescription($row['description']);
+                $user->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $user->setProfilePic($row['profile_pic']);
+                return $user;
+            }
+            $stmt->close();
+            return null;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            return null;
         }
     }
     public function GetAllUsersNotFollowed(User $user): array
@@ -229,11 +228,7 @@ class Y_Service
         }
     }
 
-    /////////////
-    // Helpers //
-    /////////////
-    
-    private function ValidateAccount(string $name, string $unhashedPass): bool
+    public function ValidateAccount(string $name, string $unhashedPass): bool
     {
         global $con;
         $query = "SELECT * FROM users WHERE screen_name = ?;";
@@ -255,7 +250,29 @@ class Y_Service
         $stmt->close();
         return false;
     }
+function getUserFromUsername(string $screenName): User {
+    $query = "SELECT user_id, first_name, last_name FROM users WHERE screen_name = ?;";
+    $stmt = $dbRef->prepare($query);
+    $stmt->bind_param("s", $screenName);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($row = $result->fetch_assoc()) {
+        $user = new User();
+        $user->setId($row['user_id']);
+        $user->setFirstName($row['first_name']);
+        $user->setLastName($row['last_name']);
+        $stmt->close();
+        // Get the real user
+        $serv = new Y_Service();
+        return $serv->GetUserById($user->getId());
+    }
+    $stmt->close();
+    return new User();
+}
 
+    /////////////
+    // Helpers //
+    /////////////
 
     // Function returns a boolean of if a screen name is taken or not.
     private function IsScreenNameTaken(mysqli $mysqli, string $name): bool

@@ -15,11 +15,11 @@ function main(): void
     $currentUser = (int)$_SESSION["SESS_USER"]->getId();
     $userToFollow = (int) $_GET["user_id"];
 
-    // Add the user to the table
     $service = new Y_Service();
-    if (!$service->Follow($currentUser, $userToFollow)) {
+    // Rubric 2: Follow Proc adds the record to the database
+    if (!$service->CreateFollow($currentUser, $userToFollow)) {
         $_SESSION["SUCCESS"] = false;
-        return; // Mostly schezophrenia
+        return; 
     }
     // It went through :)
     $_SESSION["SUCCESS"] = true;

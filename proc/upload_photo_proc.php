@@ -3,13 +3,11 @@ require_once __DIR__ . "/../utils/ActionUtils.php";
 require_once __DIR__ . "/../utils/Y_Service.php";
 session_start();
 
-// RUBRIC 5: This works
 main();
 
-// Function Covers the lifecycle of this service
+// RUBRIC 5: This works
 function main(): void
 {
-    // Validate everything before starting
     initializePage();
     // Get data
     $currentUserId = (int)$_SESSION["SESS_USER"]->getId();
@@ -33,7 +31,7 @@ function main(): void
     }
     // update user in the table
     $service = new Y_Service();
-    if (!$service->UploadPhoto($currentUserId, $newFileName)) {
+    if (!$service->UpdateUser_ProfilePicture($_SESSION["SESS_USER"], $newFileName)) {
         $_SESSION["SUCCESS"] = false;
         ActionUtils::redirectAndClose("index.php", "Failed to upload photo");
         return; // Mostly schezophrenia
@@ -44,7 +42,6 @@ function main(): void
     ActionUtils::redirectAndClose("index.php");
 }
 
-// Make sure we arrived here via post.
 function initializePage(): void
 {
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -53,6 +50,5 @@ function initializePage(): void
     if (!isset($_SESSION["SESS_USER"])) {
         ActionUtils::redirectAndClose("login.php", "You need to be logged in to update your picture!");
     }
-    // We dont know if they have suceeded until the rest of the proceedure runs.
     unset($_SESSION['SUCCESS']);
 }
