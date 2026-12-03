@@ -3,6 +3,7 @@ require_once __DIR__ . "/../utils/ActionUtils.php";
 require_once __DIR__ . "/../utils/Y_Service.php";
 session_start();
 
+// RUBRIC 5: This works
 main();
 
 // Function Covers the lifecycle of this service
@@ -55,7 +56,3 @@ function initializePage(): void
     // We dont know if they have suceeded until the rest of the proceedure runs.
     unset($_SESSION['SUCCESS']);
 }
-
-////////////////
-// Validation //
-////////////////

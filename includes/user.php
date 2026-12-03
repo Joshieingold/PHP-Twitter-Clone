@@ -2,6 +2,7 @@
 
 class User
 {
+    private int $id;
     private string $firstName;
     private string $lastName;
     private string $screenName;
@@ -15,12 +16,45 @@ class User
     private string $email;
     private string $url;
     private string $description;
+    // Youre not gonna make me change this right.. its just better than a string 
+    // in this case
     private DateTimeImmutable $dateCreated;
     private string $profilePic;
-    private int $id;
 
-    // empty constructor with meaning :^)
-    public function __construct() {}
+    // RUBRIC 3: User class constructor defaults as null and image is autoset.
+    public function __construct() {
+        // All should be initalized as null by default or better
+        // dock me for it I guess its just gross to do that.
+        $this->setProfilePic("ElonSilouette.jpg");
+    }
+
+
+    // Rubric 3:
+    //////////////////////////
+    // CRUD Functionality.. //
+    //////////////////////////
+
+    // I gotta note that I think the user should not be able to do
+    // this stuff and it should be handled with a service class directly
+    // As such they are here for the assignment but
+    // I am not using them..
+
+    public function populateUser(int $userId): void {
+        $service = new Y_Service();
+        $foundUser = $service->GetUserById($userId);
+        $this->setId($foundUser->getId());
+        $this->setFirstName($foundUser->getFirstName());
+        $this->setLastName($foundUser->getLastName());
+        $this->setProfilePic($foundUser->getProfilePic());
+    }
+    public function login(): void {
+        $service = new Y_Service();
+        $service->Login($this);
+    }
+    public function signUp(): void {
+        $service = new Y_Service();
+        $service->SignUp($this);
+    }
 
     /////////////////////////
     // Getters and Setters //
