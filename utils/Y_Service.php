@@ -250,25 +250,26 @@ class Y_Service
         $stmt->close();
         return false;
     }
-function getUserFromUsername(string $screenName): User {
-    $query = "SELECT user_id, first_name, last_name FROM users WHERE screen_name = ?;";
-    $stmt = $dbRef->prepare($query);
-    $stmt->bind_param("s", $screenName);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if ($row = $result->fetch_assoc()) {
-        $user = new User();
-        $user->setId($row['user_id']);
-        $user->setFirstName($row['first_name']);
-        $user->setLastName($row['last_name']);
+    public function getUserFromUsername(string $screenName): User
+    {
+        global $con;
+        $query = "SELECT user_id, first_name, last_name FROM users WHERE screen_name = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("s", $screenName);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($row = $result->fetch_assoc()) {
+            $user = new User();
+            $user->setId($row['user_id']);
+            $user->setFirstName($row['first_name']);
+            $user->setLastName($row['last_name']);
+            $stmt->close();
+            // Get the real user
+            return $this->GetUserById($user->getId());
+        }
         $stmt->close();
-        // Get the real user
-        $serv = new Y_Service();
-        return $serv->GetUserById($user->getId());
+        return new User();
     }
-    $stmt->close();
-    return new User();
-}
 
     /////////////
     // Helpers //

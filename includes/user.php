@@ -37,16 +37,18 @@ class User
 
     // Must have an id set to have do this
     public function populate(): bool {
-        if ($this->getId() == null) {
+        if (!isset($this->screenName)) {
             return false;
         }
         $service = new Y_Service();
         $foundUser = $service->getUserFromUsername($this->getScreenName());
-        $fullUser = $service->GetUserById($foundUser->getId());
-        $this->setId($fullUser->getId());
-        $this->setFirstName($fullUser->getFirstName());
-        $this->setLastName($fullUser->getLastName());
-        $this->setProfilePic($fullUser->getProfilePic());
+        if ($foundUser->getId() == null) {
+            return false;
+        }
+        $this->setId($foundUser->getId());
+        $this->setFirstName($foundUser->getFirstName());
+        $this->setLastName($foundUser->getLastName());
+        $this->setProfilePic($foundUser->getProfilePic());
         return true;
     }
     public function login(): bool {

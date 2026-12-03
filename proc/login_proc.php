@@ -12,10 +12,9 @@ function main(): void
 {
     initializePage();
     $postedUser = getUserFromPost();
-    $postedUser->populate();
 
     // Validates if account is correct with what is in the datbase.
-    if ($postedUser->login()) {
+    if (!$postedUser->login() || $postedUser->populate()) {
         ActionUtils::redirectAndClose("login.php", "Incorrect Username or password");
     }
 
