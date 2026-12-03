@@ -19,6 +19,7 @@ function main(): void
     // Rubric 2: Follow Proc adds the record to the database
     if (!$service->CreateFollow($currentUser, $userToFollow)) {
         $_SESSION["SUCCESS"] = false;
+        ActionUtils::redirectAndClose("index.php", "could not follow user");
         return; 
     }
     // It went through :)
@@ -29,16 +30,14 @@ function main(): void
 
 function initializePage(): void
 {
-    // Make sure we arrived here via post.
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        ActionUtils::redirectAndClose("login.php", "Must Arrive Via Post?");
-    }
     // Make sure we have a user in the session
     if (!isset($_SESSION["SESS_USER"])) {
+        echo "failure";
         ActionUtils::redirectAndClose("login.php", "How did you get there?");
     }
     // Make sure user to follow is provided
     if (!TryGetUserToFollowFromGet()) {
+        echo "failure";
         ActionUtils::redirectAndClose("index.php", "Invalid user to follow");
     }
     // We dont know if they have suceeded until the rest of the proceedure runs.

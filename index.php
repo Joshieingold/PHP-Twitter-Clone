@@ -8,6 +8,11 @@ if (!isset($_SESSION["SESS_USER"])) {
     header("Location: login.php");
     exit;
 }
+$error_msg = "";
+if (isset($_SESSION["flash_error"])) {
+    $error_msg = $_SESSION["flash_error"];
+    unset($_SESSION["flash_error"]);
+}
 $user = $_SESSION["SESS_USER"];
 $firstName = $_SESSION["SESS_USER"]->getFirstName()  ?? "";
 $lastName = $_SESSION["SESS_USER"]->getLastName()  ?? "";
@@ -119,6 +124,7 @@ function GetThreeUnfollowedUsers(): array
         <main>
             <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($follow_msg); ?></div>
             <!--hardcoded placeholders for now -->
+            <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($error_msg); ?></div>
             <div class="post">
                 <span>@parodyfan</span><br>
                 Just joined Y! Where no one reads past the headline. #Yzone
