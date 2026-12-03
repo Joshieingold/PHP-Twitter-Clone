@@ -22,6 +22,23 @@ function main(): void
     if (!isset($_FILES["userPic"])) {
         ActionUtils::redirectAndClose("upload_photo.php", "you need to upload a file first!");
     }
+    $file = $_FILES["userPic"];
+    $fileMaxSize = 5242880; //mb
+    if ($file["size"] > $fileMaxSize)  {
+        ActionUtils::redirectAndClose("upload_photo.php", "File is too big");
+    }
+    $allowed = [
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/gif" => "gif",
+    ];
+    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeFromFrance = $fileInfo->file($file["tmp_name"]);
+    if (!isset($allowed[$mimeFromFrance])) {
+        ActionUtils::redirectAndClose("upload_photo.php", "Invalid file type");
+    }
+
+
     // Create a unique file name so no overwritting
     $ext = pathinfo($_FILES["userPic"]["name"], PATHINFO_EXTENSION);
     $fileName = pathinfo(basename($_FILES["userPic"]["name"]), PATHINFO_FILENAME);
