@@ -3,6 +3,7 @@ require_once __DIR__ . "/includes/user.php";
 require_once __DIR__ . "/utils/Y_Service.php";
 session_start();
 
+// RUBRIC 4: Website refactored to use new class
 if (!isset($_SESSION["SESS_USER"])) {
     header("Location: login.php");
     exit;
@@ -12,7 +13,6 @@ $firstName = $_SESSION["SESS_USER"]->getFirstName()  ?? "";
 $lastName = $_SESSION["SESS_USER"]->getLastName()  ?? "";
 
 $follow_msg = "";
-//NOTE: I hate myself for this and will fix it one day
 if (isset($_SESSION["SUCCESS"]) && $_SESSION["SUCCESS"] == true) {
     if (isset($_SESSION["FOLLOW_SUCCESS"])) {
 
@@ -23,6 +23,7 @@ if (isset($_SESSION["SUCCESS"]) && $_SESSION["SUCCESS"] == true) {
 }
 $suggestedUsers = GetThreeUnfollowedUsers();
 
+// RUBRIC 1: Who to troll logic on index.php
 function GetThreeUnfollowedUsers(): array
 {
     $service = new Y_Service();

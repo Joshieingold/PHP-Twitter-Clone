@@ -23,6 +23,99 @@ class Y_Service
             return false;
         }
     }
+    public function SignUp(User $u) {
+        if (!$this->sendUserToDb($u)) {
+            return false;
+        }
+        return true;
+    }
+
+    function sendUserToDb(User $userToAdd): bool 
+    {
+        global $con;
+        // Verify they do not exist in the DB already.
+        // Could also do this for email...
+        if (IsScreenNameTaken($con, $userToAdd->getScreenName())) {
+            return false;
+        }
+        if (!PasswordsAreSame($userToAdd)) {
+            return false;
+        }
+
+        // It makes me sad that url and description dont have defaults..
+        $query = "INSERT INTO `users`(
+        `first_name`, `last_name`, `screen_name`, `password`, `address`,
+        `province`, `postal_code`, `contact_number`, `email`, `location`, `url`, `description`)
+    VALUES( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '')";
+        $stmt = $con->prepare($query);
+        // Cursed that I am not allowed to use the Getters for this.
+        $firstName   = $userToAdd->getFirstName();
+        $lastName    = $userToAdd->getLastName();
+        $screenName  = $userToAdd->getScreenName();
+        $passHash = password_hash($userToAdd->getPassword(), PASSWORD_DEFAULT);
+        $address     = $userToAdd->getAddress();
+        $province    = $userToAdd->getProvince();
+        $postalCode  = $userToAdd->getPostalCode();
+        $phone       = $userToAdd->getPhone();
+        $email       = $userToAdd->getEmail();
+        $location    = $userToAdd->getLocation();
+        $stmt->bind_param(
+            "ssssssssss",
+            $firstName,
+            $lastName,
+            $screenName,
+            $passHash,
+            $address,
+            $province,
+            $postalCode,
+            $phone,
+            $email,
+            $location
+        );
+        try {
+            if (!$stmt->execute()) {
+                $stmt->close();
+                return false;
+            }
+            $stmt->close();
+            return true;
+        } catch (mysqli_sql_exception $sqlE) {
+            $stmt->close();
+            return false;
+        }
+    }
+
+    ////////////////
+    // Validation //
+    ////////////////
+
+    // Function returns a boolean of if a screen name is taken or not.
+    function IsScreenNameTaken(mysqli $mysqli, string $name): bool
+    {
+        $query = "SELECT * FROM users WHERE screen_name = ?";
+        $stmt = $mysqli->prepare($query);
+        $stmt->bind_param("s", $name);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $does_exist = $result->num_rows > 0;
+        $stmt->close();
+        return $does_exist;
+    }
+
+    // Returns boolean for both passwords of a user being the same
+    function PasswordsAreSame(User $user): bool
+    {
+        return $user->getPassword() === $user->getConfirmPassword();
+    }
+    public function Login(User $u)
+    {
+        unset($_SESSION["SESS_USER"]);
+        if (!$this->ValidateAccount($u->getScreenName(), $u->getPassword())) {
+            return false;
+        }
+        $this->PassUserToSession($u);
+        return true;
+    }
     public function Follow(int $from, int $to): bool
     {
         global $con;
@@ -237,5 +330,31 @@ class Y_Service
             echo $th;
             return [];
         }
+    }
+    function ValidateAccount(string $name, string $unhashedPass): bool
+    {
+        global $con;
+        $query = "SELECT * FROM users WHERE screen_name = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("s", $name);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $does_exist = $result->num_rows > 0;
+        if (!$does_exist) {
+            return false;
+        }
+        if ($row = $result->fetch_assoc()) {
+            $hashedPass = $row['password'];
+            if (password_verify($unhashedPass, $hashedPass)) {
+                $stmt->close();
+                return true;
+            }
+        }
+        $stmt->close();
+        return false;
+    }
+    function PassUserToSession(User $goodUser): void
+    {
+        $_SESSION["SESS_USER"] = $goodUser;
     }
 }
