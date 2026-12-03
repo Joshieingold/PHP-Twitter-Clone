@@ -27,12 +27,17 @@ function main(): void
     ActionUtils::redirectAndClose("index.php");
 }
 
-// Make sure we arrived here via post.
 function initializePage(): void
 {
+    // Make sure we arrived here via post.
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        ActionUtils::redirectAndClose("login.php", "Must Arrive Via Post?");
+    }
+    // Make sure we have a user in the session
     if (!isset($_SESSION["SESS_USER"])) {
         ActionUtils::redirectAndClose("login.php", "How did you get there?");
     }
+    // Make sure user to follow is provided
     if (!TryGetUserToFollowFromGet()) {
         ActionUtils::redirectAndClose("index.php", "Invalid user to follow");
     }
