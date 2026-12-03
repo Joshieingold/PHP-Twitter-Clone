@@ -6,6 +6,7 @@ session_start();
 main();
 
 // RUBRIC 5: This works
+// isnt is soooo beautiful. Im sure theres no bugs
 function main(): void
 {
     initializePage();
@@ -19,11 +20,17 @@ function main(): void
     // Make sure they uploaded a file
     if (!isset($_FILES["userPic"])) {
         ActionUtils::redirectAndClose("upload_photo.php", "you need to upload a file first!");
+        return;
     }
     $file = $_FILES["userPic"];
+    if ($file["error"] != null) {
+        ActionUtils::redirectAndClose("upload_photo.php", "Invalid");
+        return;
+    }
     $fileMaxSize = 5242880; //mb
     if ($file["size"] > $fileMaxSize)  {
         ActionUtils::redirectAndClose("upload_photo.php", "File is too big");
+        return;
     }
     $allowed = [
         "image/jpeg" => "jpg",
@@ -34,8 +41,8 @@ function main(): void
     $mimeFromFrance = $fileInfo->file($file["tmp_name"]);
     if (!isset($allowed[$mimeFromFrance])) {
         ActionUtils::redirectAndClose("upload_photo.php", "Invalid file type");
+        return;
     }
-
 
     // Create a unique file name so no overwritting
     $ext = pathinfo($_FILES["userPic"]["name"], PATHINFO_EXTENSION);
