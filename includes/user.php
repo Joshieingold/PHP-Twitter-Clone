@@ -22,7 +22,8 @@ class User
     private string $profilePic;
 
     // RUBRIC 3: User class constructor defaults as null and image is autoset.
-    public function __construct() {
+    public function __construct()
+    {
         // All should be initalized as null by default or better
         // dock me for it I guess its just gross to do that.
         $this->setProfilePic("ElonSilouette.jpg");
@@ -36,7 +37,8 @@ class User
 
 
     // Must have an id set to have do this
-    public function populate(): bool {
+    public function populate(): bool
+    {
         if (!isset($this->screenName)) {
             return false;
         }
@@ -51,17 +53,27 @@ class User
         $this->setProfilePic($foundUser->getProfilePic());
         return true;
     }
-    public function login(): bool {
+    public function login(): bool
+    {
         $service = new Y_Service();
-        if (! $service->ValidateAccount($this->getScreenName(), $this->getPassword()) ) {
+        if (! $service->ValidateAccount($this->getScreenName(), $this->getPassword())) {
             return false;
         }
         ActionUtils::PassUserToSession($this);
         return true;
     }
-    public function signUp(): bool {
+    public function signUp(): bool
+    {
         $service = new Y_Service();
         if (!$service->CreateUser($this)) {
+            return false;
+        }
+        return true;
+    }
+    public function tweet(Tweet $t): bool
+    {
+        $service = new Y_Service();
+        if (!$service->CreateTweet($t)) {
             return false;
         }
         return true;
@@ -70,7 +82,7 @@ class User
     /////////////////////////
     // Getters and Setters //
     /////////////////////////
-    
+
     final public function getProfilePic(): string
     {
         return $this->profilePic;
@@ -91,7 +103,7 @@ class User
         $this->profilePic = $value;
     }
 
-    final public function getDateCreated(): DateTimeImmutable 
+    final public function getDateCreated(): DateTimeImmutable
     {
         return $this->dateCreated;
     }
@@ -99,7 +111,7 @@ class User
     {
         $this->dateCreated = $value;
     }
-    
+
     final public function getDescription(): string
     {
         return $this->description;
@@ -118,7 +130,7 @@ class User
         $this->url = $value;
     }
 
-    final public function getId():int 
+    final public function getId(): int
     {
         return $this->id;
     }

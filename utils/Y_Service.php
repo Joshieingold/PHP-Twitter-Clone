@@ -3,6 +3,30 @@ require_once __DIR__ . "/../connect.php";
 require_once __DIR__ . "/../includes/user.php";
 class Y_Service
 {
+    public function GetTweets(): bool {
+        try {
+            global $con;
+            $query = "SELECT * FROM `tweets`";
+            $stmt = $con->prepare($query);
+            return $stmt->execute();
+        } catch (\Throwable $th) {
+            return false;
+        }
+    }
+    public function CreateTweet(Tweet $msg): bool
+    {
+        try {
+            global $con;
+            $query = "INSERT INTO `tweets`(`tweet_text`, `user_id`) VALUES ( ?, ?)";
+            $stmt = $con->prepare($query);
+            return $stmt->execute([
+                $msg->getText(),
+                $msg->getUserId(),
+            ]);
+        } catch (\Throwable $th) {
+            return false;
+        }
+    }
     // Updates a User in the DBs Profile picture
     public function UpdateUser_ProfilePicture(User $user, string $photoName): bool
     {
