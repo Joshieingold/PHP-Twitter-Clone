@@ -4,8 +4,9 @@ class Tweet
 {
     private int $id;
     private string $text;
-    private int $userId;
-    private int $replyToId;
+    private User $user;
+    private ?Tweet $originalTweet; // CAN BE NULL
+    private ?Tweet $replyTo; // CAN BE NULL
     private DateTimeImmutable $dateCreated;
 
     public function __construct() {
@@ -27,17 +28,23 @@ class Tweet
     final public function setText(string $value): void {
         $this->text = $value;
     }
-    final public function getUserId(): int {
-        return $this->userId;
+    final public function getOriginalTweet(): ?Tweet{
+        return $this->originalTweet;
     }
-    final public function setUserId(int $value): void {
-        $this->userId = $value;
+    final public function setOriginalTweet(?Tweet $value): void {
+        $this->originalTweet = $value;
     }
-    final public function getReplyToId(): int {
-        return $this->replyToId;
+    final public function getUser(): User {
+        return $this->user;
     }
-    final public function setReplyToId(int $value): void {
-        $this->replyToId = $value;
+    final public function setUser(User $value): void {
+        $this->user = $value;
+    }
+    final public function getReplyTo(): ?Tweet {
+        return $this->replyTo;
+    }
+    final public function setReplyTo(?Tweet $value): void {
+        $this->replyTo = $value;
     }
     final public function getDateCreated(): DateTimeImmutable 
     {

@@ -1,16 +1,82 @@
 <?php
 require_once __DIR__ . "/../connect.php";
 require_once __DIR__ . "/../includes/user.php";
+require_once __DIR__ . "/../includes/tweet.php";
 class Y_Service
 {
-    public function GetTweets(): bool {
+    public function GetTweets(): array
+    {
+        global $con;
+        $query = "SELECT * FROM tweets";
+        $stmt = $con->prepare($query);
         try {
-            global $con;
-            $query = "SELECT * FROM `tweets`";
-            $stmt = $con->prepare($query);
-            return $stmt->execute();
+            $tweetArray = [];
+            if (!$stmt->execute()) {
+                $stmt->close();
+                return $tweetArray;
+            }
+            $results = $stmt->get_result();
+            while ($row = $results->fetch_assoc()) {
+                $tweet = new Tweet();
+                $tweet->setId($row['tweet_id']);
+                $tweet->setText($row['tweet_text']);
+
+                $associated_user = $this->GetUserById($row['user_id']);
+                $tweet->setUser($associated_user);
+
+                $originalTweet = $this->GetTweetById($row['original_tweet_id']);
+                $tweet->setOriginalTweet($originalTweet);
+
+                $replyToTweet = $this->GetTweetById($row['reply_to_tweet_id']);
+                $tweet->setReplyTo($replyToTweet);
+
+                $tweet->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $tweetArray[] = $tweet;
+            }
+            $stmt->close();
+            return $tweetArray;
         } catch (\Throwable $th) {
-            return false;
+            $stmt->close();
+            // None were found :(
+            return [];
+        }
+    }
+    public function GetTweetById(int $id): Mixed
+    {
+        global $con;
+        $query = "SELECT * FROM tweets WHERE tweet_id = ?;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("i", $id);
+        try {
+            if (!$stmt->execute()) {
+                $stmt->close();
+                // didnt find the user :(
+                return null;
+            }
+            $result = $stmt->get_result();
+            // God help me if recurssion curses me.
+            if ($row = $result->fetch_assoc()) {
+                $tweet = new Tweet();
+                $tweet->setId($row['tweet_id']);
+                $tweet->setText($row['tweet_text']);
+
+                $associated_user = $this->GetUserById($row['user_id']);
+                $tweet->setUser($associated_user);
+
+                $originalTweet = $this->GetTweetById($row['original_tweet_id']);
+                $tweet->setOriginalTweet($originalTweet);
+
+                $replyToTweet = $this->GetTweetById($row['reply_to_tweet_id']);
+                $tweet->setReplyTo($replyToTweet);
+
+                $tweet->setDateCreated(new DateTimeImmutable($row['date_created']));
+                return $tweet;
+            }
+            $stmt->close();
+            return null;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            return null;
         }
     }
     public function CreateTweet(Tweet $msg): bool

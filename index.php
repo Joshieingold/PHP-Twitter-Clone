@@ -27,8 +27,13 @@ if (isset($_SESSION["SUCCESS"]) && $_SESSION["SUCCESS"] == true) {
     unset($_SESSION["FOLLOW_SUCCESS"]);
 }
 $suggestedUsers = GetThreeUnfollowedUsers();
+$filteredTweets = GetFilteredTweets();
 
-// RUBRIC 1: Who to troll logic on index.php
+function GetFilteredTweets(): array
+{
+    $service = new Y_Service();
+    return $service->GetTweets();
+}
 function GetThreeUnfollowedUsers(): array
 {
     $service = new Y_Service();
@@ -69,7 +74,7 @@ function GetThreeUnfollowedUsers(): array
         <div class="profile-container ms-auto">
             <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <div class="d-flex justify-content-center gap-3 align-items-center">
-                <img alt="Elon Musk Silhouette" src="img/profilepics/<?= htmlspecialchars($user->getProfilePic()) ?>" class="profilepic">
+                    <img alt="Elon Musk Silhouette" src="img/profilepics/<?= htmlspecialchars($user->getProfilePic()) ?>" class="profilepic">
                     <?php if ($firstName !== "" && $lastName !== ""): ?>
                         <p class="text-center text-white"><?= htmlspecialchars($firstName . " " . $lastName) ?></p>
                     <?php endif; ?>
@@ -125,18 +130,12 @@ function GetThreeUnfollowedUsers(): array
             <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($follow_msg); ?></div>
             <!--hardcoded placeholders for now -->
             <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($error_msg); ?></div>
-            <div class="post">
-                <span>@parodyfan</span><br>
-                Just joined Y! Where no one reads past the headline. #Yzone
-            </div>
-            <div class="post">
-                <span>@nonsense_bot</span><br>
-                BREAKING: Experts baffled as absolutely nothing happens. Again.
-            </div>
-            <div class="post">
-                <span>@elon_slightly</span><br>
-                Am considering rebranding Y to ∞ and removing all vowels.
-            </div>
+            <?php foreach ($filteredTweets as $tweet): ?>
+                <div class="post">
+                    <span>@<?= $tweet->getUser()->getScreenName(); ?></span><br>
+                    <?= $tweet->getText() ?>
+                </div>
+            <?php endforeach ?>
         </main>
         <aside class="rightbar">
             <!-- Right sidebar content -->
