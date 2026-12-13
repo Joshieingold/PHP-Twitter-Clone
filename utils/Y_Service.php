@@ -122,6 +122,22 @@ class Y_Service
             return null;
         }
     }
+    public function CreateRepost(int $originalId, int $newPosterId): bool
+    {
+        try {
+            global $con;
+            $originalPost = $this->GetTweetById($originalId);
+            $query = "INSERT INTO `tweets`(`tweet_text`, `user_id`,`original_tweet_id` ) VALUES ( ?, ?, ?)";
+            $stmt = $con->prepare($query);
+            return $stmt->execute([
+                $originalPost->getText(),
+                $newPosterId,
+                $originalId
+            ]);
+        } catch (\Throwable $th) {
+            return false;
+        }
+    }
     public function CreateTweet(Tweet $msg): bool
     {
         try {

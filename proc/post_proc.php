@@ -12,6 +12,22 @@ function main(): void {
         return;
     }
     $user = $_SESSION["SESS_USER"];
+    if (isset($_POST["repost_id"])) {
+        doRepost($user, $_POST["repost_id"]);
+    }
+    else {
+        doNormalPost($user);
+    }
+}
+function doRepost(User $user, int $originalPostId) {
+    if (!$user->repost($originalPostId)) {
+        ActionUtils::redirectAndClose("index.php", "Failed to repost tweet..");
+        return;
+    }
+    $_SESSION["SUCCESS"] = true;
+    ActionUtils::redirectAndClose("index.php", "Repost successful!");
+}
+function doNormalPost(User $user) {
     $tweet = createTweetFromModel($user);
     if (!$user->tweet($tweet)){
         ActionUtils::redirectAndClose("index.php", "Failed to post tweet..");

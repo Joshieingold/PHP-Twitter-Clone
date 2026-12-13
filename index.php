@@ -134,6 +134,10 @@ function GetThreeUnfollowedUsers(): array
                 <div class="post">
                     <span>@<?= $tweet->getUser()->getScreenName(); ?></span><br>
                     <?= $tweet->getText() ?>
+                    <form method="post" action="proc/post_proc.php">
+                    <input type="hidden" name="repost_id" value="<?= $tweet->getId(); ?>"/>
+                        <button type="submit" class="btn btn-primary">Repost</button>
+                    </form>
                 </div>
             <?php endforeach ?>
         </main>

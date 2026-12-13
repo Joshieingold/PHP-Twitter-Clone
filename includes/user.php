@@ -70,6 +70,14 @@ class User
         }
         return true;
     }
+    public function repost(int $originalPostId): bool
+    {
+        $service = new Y_Service();
+        if (!$service->CreateRepost($originalPostId, $this->id)) {
+            return false;
+        }
+        return true;
+    }
     public function tweet(Tweet $t): bool
     {
         $service = new Y_Service();
