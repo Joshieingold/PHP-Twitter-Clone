@@ -4,6 +4,49 @@ require_once __DIR__ . "/../includes/user.php";
 require_once __DIR__ . "/../includes/tweet.php";
 class Y_Service
 {
+    public function GetTweets_OnlyFollowedUsers($userId): array
+    {
+        global $con;
+        $query =    "SELECT * FROM `tweets` 
+                    WHERE user_id = ?
+                    OR user_id IN
+                    (SELECT to_id FROM follows
+                    WHERE from_id = ?)
+                    ORDER BY date_created;";
+        $stmt = $con->prepare($query);
+        $stmt->bind_param("ii", $userId, $userId);
+        try {
+            $tweetArray = [];
+            if (!$stmt->execute()) {
+                $stmt->close();
+                return $tweetArray;
+            }
+            $results = $stmt->get_result();
+            while ($row = $results->fetch_assoc()) {
+                $tweet = new Tweet();
+                $tweet->setId($row['tweet_id']);
+                $tweet->setText($row['tweet_text']);
+
+                $associated_user = $this->GetUserById($row['user_id']);
+                $tweet->setUser($associated_user);
+
+                $originalTweet = $this->GetTweetById($row['original_tweet_id']);
+                $tweet->setOriginalTweet($originalTweet);
+
+                $replyToTweet = $this->GetTweetById($row['reply_to_tweet_id']);
+                $tweet->setReplyTo($replyToTweet);
+
+                $tweet->setDateCreated(new DateTimeImmutable($row['date_created']));
+                $tweetArray[] = $tweet;
+            }
+            $stmt->close();
+            return $tweetArray;
+        } catch (\Throwable $th) {
+            $stmt->close();
+            // None were found :(
+            return [];
+        }
+    }
     public function GetTweets(): array
     {
         global $con;
@@ -87,7 +130,7 @@ class Y_Service
             $stmt = $con->prepare($query);
             return $stmt->execute([
                 $msg->getText(),
-                $msg->getUserId(),
+                $msg->getUser()->getId(),
             ]);
         } catch (\Throwable $th) {
             return false;

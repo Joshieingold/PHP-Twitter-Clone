@@ -27,12 +27,12 @@ if (isset($_SESSION["SUCCESS"]) && $_SESSION["SUCCESS"] == true) {
     unset($_SESSION["FOLLOW_SUCCESS"]);
 }
 $suggestedUsers = GetThreeUnfollowedUsers();
-$filteredTweets = GetFilteredTweets();
+$filteredTweets = GetFilteredTweets($user->getId());
 
-function GetFilteredTweets(): array
+function GetFilteredTweets(int $userId): array
 {
     $service = new Y_Service();
-    return $service->GetTweets();
+    return $service->GetTweets_OnlyFollowedUsers($userId);
 }
 function GetThreeUnfollowedUsers(): array
 {

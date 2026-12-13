@@ -12,7 +12,7 @@ function main(): void {
         return;
     }
     $user = $_SESSION["SESS_USER"];
-    $tweet = createTweetFromModel($user->getId());
+    $tweet = createTweetFromModel($user);
     if (!$user->tweet($tweet)){
         ActionUtils::redirectAndClose("index.php", "Failed to post tweet..");
         return;
@@ -20,10 +20,10 @@ function main(): void {
     $_SESSION["SUCCESS"] = true;
     ActionUtils::redirectAndClose("index.php", "Your tweet has been posted!");
 }
-function createTweetFromModel(int $userId): Tweet {
+function createTweetFromModel(User $user): Tweet {
     $model = new Tweet();
     $model->setText($_POST['tweet_text']);
-    $model->setUserId($userId);
+    $model->setUser($user);
     $model->setDateCreated(new DateTimeImmutable());
     return $model;
 }
