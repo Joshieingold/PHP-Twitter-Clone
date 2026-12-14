@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../includes/user.php"; 
+require_once __DIR__ . "/../includes/user.php";
 require_once __DIR__ . "/../connect.php";
 require_once __DIR__ . "/../utils/ActionUtils.php";
 require_once __DIR__ . "/../utils/Y_Service.php";
@@ -15,6 +15,9 @@ function main(): void
     // Try to get User from the POST
     $user = getUserFromPost();
     // Upload the user to the db.
+    if (!verifyPostalCode($user->getPostalCode(), $user->getProvince()) ) {
+        return;
+    }
     if(!$user->signUp()) {
         ActionUtils::redirectAndClose("Signup.php", "Unable to create user");
     }
@@ -30,6 +33,54 @@ function initializePage(): void
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         ActionUtils::redirectAndClose("Signup.php", "How did you get there?");
     }
+}
+function verifyPostalCode(string $postalCode, string $userProvince): bool
+{
+    $apiKey = 'AN92-WA79-RX46-NG95';
+    $canadaPostApi = "https://ws1.postescanada-canadapost.ca/AddressComplete/Interactive";
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, true);
+    // Find all similar Ids?
+    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=$apiKey&SearchTerm=$postalCode&Country=CAN&Language=en";
+    curl_setopt($ch, CURLOPT_URL, $url);
+    $res = curl_exec($ch);
+    if ($res === false) {
+        return false;
+    }
+    $id = json_decode($res, true)["Items"][0]["Id"] ?? null;
+    if (empty($id)) {
+        return false;
+    }
+    // Find with the first one we found as the last id??????
+    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=$apiKey&LastId=$id";
+    curl_setopt($ch, CURLOPT_URL, $url);
+    $res = curl_exec($ch);
+    if ($res === false) {
+        return false;
+    }
+    $addressId = json_decode($res, true)["Items"][0]["Id"] ?? null;
+    if (empty($addressId)) {
+        return false;
+    }
+    // Get the address we requested.. idk man I just follow the doc.
+    $url = "$canadaPostApi/Retrieve/v2.10/json3.ws?Key=$apiKey&Id=$addressId";
+    curl_setopt($ch, CURLOPT_URL, $url);
+    $res = curl_exec($ch);
+    if ($res === false) {
+        return false;
+    }
+    $address = json_decode($res, true)["Items"][0] ?? null;
+    if ($address === null) {
+        return false;
+    }
+    $province = $address["ProvinceName"] ?? null;
+    if ($province === null) {
+        return false;
+    }
+    // These should be equal
+    echo $province . $userProvince;
+    return strtolower($province) === strtolower($userProvince);
 }
 
 /////////////

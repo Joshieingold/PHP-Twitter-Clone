@@ -132,12 +132,24 @@ function GetThreeUnfollowedUsers(): array
             <div class="m-4 text-center bg-primary text-light rounded "><?= htmlspecialchars($error_msg); ?></div>
             <?php foreach ($filteredTweets as $tweet): ?>
                 <div class="post">
-                    <span>@<?= $tweet->getUser()->getScreenName(); ?></span><br>
-                    <?= $tweet->getText() ?>
-                    <form method="post" action="proc/post_proc.php">
-                    <input type="hidden" name="repost_id" value="<?= $tweet->getId(); ?>"/>
-                        <button type="submit" class="btn btn-primary">Repost</button>
-                    </form>
+                    <div class="top d-flex justify-content-between">
+                        <span>@<?= $tweet->getUser()->getScreenName(); ?></span><br>
+                        <div class="button-wrapper">
+                            <form method="post" action="proc/post_proc.php">
+                                <input type="hidden" name="repost_id" value="<?= $tweet->getId(); ?>" />
+                                <button type="submit" class="btn btn-primary">Repost</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="middle">
+                        <?= $tweet->getText() ?>
+                    </div>
+                    <div class="bottom d-flex gap-3 justify-content-end mt-3">
+                        <?php if ($tweet->getOriginalTweet() !== null): ?>
+                        <p>Original Poster:</p>
+                        <span> @<?= $tweet->getOriginalTweet()->getUser()->getScreenName(); ?></span>
+                        <?php endif; ?>
+                    </div>
                 </div>
             <?php endforeach ?>
         </main>

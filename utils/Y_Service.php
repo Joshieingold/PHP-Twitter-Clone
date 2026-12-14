@@ -12,7 +12,7 @@ class Y_Service
                     OR user_id IN
                     (SELECT to_id FROM follows
                     WHERE from_id = ?)
-                    ORDER BY date_created;";
+                    ORDER BY date_created DESC;";
         $stmt = $con->prepare($query);
         $stmt->bind_param("ii", $userId, $userId);
         try {
