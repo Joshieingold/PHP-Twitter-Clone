@@ -15,10 +15,8 @@ function main(): void
     // Try to get User from the POST
     $user = getUserFromPost();
     // Upload the user to the db.
-    if (!verifyPostalCode($user->getPostalCode(), $user->getProvince()) ) {
-        return;
-    }
-    if(!$user->signUp()) {
+    verifyPostalCode($user->getPostalCode(), $user->getProvince());
+    if (!$user->signUp()) {
         ActionUtils::redirectAndClose("Signup.php", "Unable to create user");
     }
     // Create a success Message!
@@ -34,53 +32,56 @@ function initializePage(): void
         ActionUtils::redirectAndClose("Signup.php", "How did you get there?");
     }
 }
-function verifyPostalCode(string $postalCode, string $userProvince): bool
+function verifyPostalCode(string $postalCode, string $userProvince): void
 {
     $apiKey = 'AN92-WA79-RX46-NG95';
     $canadaPostApi = "https://ws1.postescanada-canadapost.ca/AddressComplete/Interactive";
 
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, true);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HEADER, false);
     // Find all similar Ids?
-    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=$apiKey&SearchTerm=$postalCode&Country=CAN&Language=en";
+    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=" . urlencode($apiKey) . "&SearchTerm=" . urlencode($postalCode) . "&Country=CAN&Language=en";
     curl_setopt($ch, CURLOPT_URL, $url);
     $res = curl_exec($ch);
     if ($res === false) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     $id = json_decode($res, true)["Items"][0]["Id"] ?? null;
     if (empty($id)) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     // Find with the first one we found as the last id??????
-    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=$apiKey&LastId=$id";
+    $url = "$canadaPostApi/Find/v2.10/json3.ws?Key=" . urlencode($apiKey) . "&LastId=" . urlencode($id);
     curl_setopt($ch, CURLOPT_URL, $url);
     $res = curl_exec($ch);
     if ($res === false) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     $addressId = json_decode($res, true)["Items"][0]["Id"] ?? null;
     if (empty($addressId)) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     // Get the address we requested.. idk man I just follow the doc.
-    $url = "$canadaPostApi/Retrieve/v2.10/json3.ws?Key=$apiKey&Id=$addressId";
+    $url = "$canadaPostApi/Retrieve/v2.10/json3.ws?Key=" . urlencode($apiKey) . '&Id=' . urlencode($addressId);
     curl_setopt($ch, CURLOPT_URL, $url);
     $res = curl_exec($ch);
     if ($res === false) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     $address = json_decode($res, true)["Items"][0] ?? null;
     if ($address === null) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     $province = $address["ProvinceName"] ?? null;
     if ($province === null) {
-        return false;
+        ActionUtils::redirectAndClose("Signup.php", "Could not find a postal code that matches");
     }
     // These should be equal
-    echo $province . $userProvince;
-    return strtolower($province) === strtolower($userProvince);
+    if (strtolower($province) !== strtolower($userProvince)) {
+        ActionUtils::redirectAndClose("Signup.php", "Postal Code does not match Province.");
+    }
 }
 
 /////////////
